@@ -9,6 +9,9 @@ import io.github.subhamtyagi.ocr.settings.OcrSettings;
 
 public class OcrService implements OcrEngine {
 
+    // Sparse text is a better fit for live camera frames than document-oriented page modes.
+    private static final int DEFAULT_PAGE_SEG_MODE = 11;
+
     private final OcrModelManager modelManager;
     private TessBaseAPI.ProgressNotifier progressNotifier;
     private ImageTextReader imageTextReader;
@@ -32,11 +35,9 @@ public class OcrService implements OcrEngine {
     public void initialize(OcrSettings settings) throws OcrInitializationException {
         shutdown();
         ImageTextReader nextReader = ImageTextReader.getInstance(
-                modelManager.getBaseDirectory(settings.getTrainingDataType()).getAbsolutePath(),
+                modelManager.getBaseDirectory().getAbsolutePath(),
                 settings.getLanguages(),
-                settings.getPageSegMode(),
-                settings.getParameters(),
-                settings.isExtraParametersEnabled(),
+                DEFAULT_PAGE_SEG_MODE,
                 progressNotifier
         );
         if (nextReader == null || !nextReader.isSuccess()) {

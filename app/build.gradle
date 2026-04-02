@@ -2,19 +2,16 @@ apply plugin: 'com.android.application'
 
 android {
     compileSdkVersion 35
-    def gitUrl = getRepositoryURL()
 
     namespace 'io.github.subhamtyagi.ocr'
 
     defaultConfig {
         applicationId "io.github.subhamtyagi.ocr"
         minSdkVersion 21
-        targetSdkVersion 33
+        targetSdkVersion 35
         versionCode 15
         versionName "5.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        resValue "string", "github_url", gitUrl
-        resValue "string", "github_parameter_url", gitUrl+"/blob/master/parameters.md"
         multiDexEnabled true
         vectorDrawables.useSupportLibrary = true
     }
@@ -107,27 +104,6 @@ static String getGitWorkingBranch() {
         }
     } catch (IOException ignored) {
         // git is not installed
-        return ""
-    }
-}
-
-static String getRepositoryURL() {
-    try {
-        def gitProcess = "git config --get remote.origin.url".execute()
-        gitProcess.waitFor()
-        if (gitProcess.exitValue() == 0) {
-            def remoteUrl = gitProcess.text.trim()
-            if (remoteUrl.startsWith("git@")) {
-                remoteUrl = remoteUrl.replace("git@", "https://").replace(":", "/")
-            }
-            if (remoteUrl.endsWith(".git")) {
-                remoteUrl = remoteUrl.substring(0, remoteUrl.length() - 4)
-            }
-            return remoteUrl
-        } else {
-            return ""
-        }
-    } catch (IOException ignored) {
         return ""
     }
 }

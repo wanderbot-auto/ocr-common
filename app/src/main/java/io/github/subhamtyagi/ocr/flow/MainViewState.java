@@ -7,7 +7,6 @@ import androidx.annotation.Nullable;
 public class MainViewState {
 
     private final String languageLabel;
-    private final boolean historyVisible;
     @Nullable
     private final Bitmap displayedImage;
     private final boolean downloadVisible;
@@ -18,7 +17,6 @@ public class MainViewState {
 
     private MainViewState(Builder builder) {
         this.languageLabel = builder.languageLabel;
-        this.historyVisible = builder.historyVisible;
         this.displayedImage = builder.displayedImage;
         this.downloadVisible = builder.downloadVisible;
         this.downloadProgress = builder.downloadProgress;
@@ -37,10 +35,6 @@ public class MainViewState {
 
     public String getLanguageLabel() {
         return languageLabel;
-    }
-
-    public boolean isHistoryVisible() {
-        return historyVisible;
     }
 
     @Nullable
@@ -70,7 +64,6 @@ public class MainViewState {
 
     public static class Builder {
         private String languageLabel = "";
-        private boolean historyVisible;
         @Nullable
         private Bitmap displayedImage;
         private boolean downloadVisible;
@@ -84,7 +77,6 @@ public class MainViewState {
 
         Builder(MainViewState state) {
             languageLabel = state.languageLabel;
-            historyVisible = state.historyVisible;
             displayedImage = state.displayedImage;
             downloadVisible = state.downloadVisible;
             downloadProgress = state.downloadProgress;
@@ -95,11 +87,6 @@ public class MainViewState {
 
         public Builder setLanguageLabel(String languageLabel) {
             this.languageLabel = languageLabel;
-            return this;
-        }
-
-        public Builder setHistoryVisible(boolean historyVisible) {
-            this.historyVisible = historyVisible;
             return this;
         }
 

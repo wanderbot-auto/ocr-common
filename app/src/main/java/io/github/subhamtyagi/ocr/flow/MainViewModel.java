@@ -59,10 +59,6 @@ public class MainViewModel extends ViewModel implements MainFlowController.View 
         controller.onDownloadConfirmed(missingLanguages);
     }
 
-    public String getLastText() {
-        return controller.getLastText();
-    }
-
     @Override
     public void render(MainViewState state) {
         viewState.postValue(state);

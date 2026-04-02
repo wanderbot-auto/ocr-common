@@ -111,3 +111,10 @@ fastlane/readme.md
 .androidide/
 .androidide/*
 
+# Local Codex / build helper directories
+.android-home/
+.gradle-buildcheck/
+.gradle-cli/
+scripts/
+training-data/
+

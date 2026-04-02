@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <plurals name="live_ocr_detected_text">
+        <item quantity="one">%1$d text region detected.</item>
+        <item quantity="other">%1$d text regions detected.</item>
+    </plurals>
+</resources>

@@ -11,5 +11,5 @@ public interface ModelDataManager {
 
     String getMissingLanguageNames(Set<Language> languages);
 
-    boolean downloadTrainingData(String dataType, Set<Language> languages, OcrModelManager.DownloadListener listener);
+    boolean downloadTrainingData(Set<Language> languages, OcrModelManager.DownloadListener listener);
 }

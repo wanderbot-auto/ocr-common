@@ -36,7 +36,6 @@ import io.github.subhamtyagi.ocr.image.ImagePipeline;
 import io.github.subhamtyagi.ocr.input.ImageSourceCoordinator;
 import io.github.subhamtyagi.ocr.model.OcrModelManager;
 import io.github.subhamtyagi.ocr.ocr.OcrService;
-import io.github.subhamtyagi.ocr.repository.OcrResultRepository;
 import io.github.subhamtyagi.ocr.settings.OcrSettingsManager;
 import io.github.subhamtyagi.ocr.utils.Language;
 import io.github.subhamtyagi.ocr.utils.SpUtil;
@@ -87,9 +86,8 @@ public class MainActivity extends AppCompatActivity {
         imageSourceCoordinator = new ImageSourceCoordinator();
         ImagePipeline imagePipeline = new ImagePipeline();
         OcrSettingsManager settingsManager = new OcrSettingsManager();
-        OcrResultRepository resultRepository = new OcrResultRepository();
         OcrModelManager modelManager = new OcrModelManager(this);
-        AndroidMainFlowRuntime runtime = new AndroidMainFlowRuntime(this, imagePipeline, settingsManager, resultRepository);
+        AndroidMainFlowRuntime runtime = new AndroidMainFlowRuntime(this, imagePipeline, settingsManager);
         OcrService ocrService = new OcrService(modelManager, null);
         MainFlowUseCase useCase = new MainFlowUseCase(runtime, imagePipeline, modelManager, ocrService);
         MainViewModelFactory factory = new MainViewModelFactory(useCase);
@@ -154,7 +152,6 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean onCreateOptionsMenu(final Menu menu) {
         getMenuInflater().inflate(R.menu.menu_main, menu);
-        menu.findItem(R.id.action_history).setVisible(lastRenderedState.isHistoryVisible());
         return true;
     }
 
@@ -165,8 +162,6 @@ public class MainActivity extends AppCompatActivity {
             startActivityForResult(new Intent(this, SettingsActivity.class), REQUEST_CODE_SETTINGS);
         } else if (id == R.id.action_live_ocr) {
             startActivity(new Intent(this, LiveOcrActivity.class));
-        } else if (id == R.id.action_history) {
-            showOCRResult(mainViewModel.getLastText());
         }
         return super.onOptionsItemSelected(item);
     }
@@ -191,7 +186,6 @@ public class MainActivity extends AppCompatActivity {
         }
 
         lastRenderedState = state;
-        invalidateOptionsMenu();
     }
 
     private void handleEffect(MainEffect effect) {

@@ -24,20 +24,18 @@ import io.github.subhamtyagi.ocr.utils.Utils;
 
 public class OcrModelManager implements ModelDataManager {
 
+    private static final String TRAINING_DATA_TYPE = "fast";
+
     public interface DownloadListener {
         void onStart();
 
         void onProgress(int percentage, String size);
     }
 
-    private final File dirBest;
-    private final File dirFast;
-    private final File dirStandard;
+    private final File baseDir;
 
     public OcrModelManager(Context context) {
-        dirBest = createBaseDirectory(context, "best");
-        dirFast = createBaseDirectory(context, "fast");
-        dirStandard = createBaseDirectory(context, "standard");
+        baseDir = createBaseDirectory(context, TRAINING_DATA_TYPE);
     }
 
     private File createBaseDirectory(Context context, String dirName) {
@@ -52,33 +50,26 @@ public class OcrModelManager implements ModelDataManager {
         return baseDir;
     }
 
-    public File getBaseDirectory(String dataType) {
-        switch (dataType) {
-            case "best":
-                return dirBest;
-            case "standard":
-                return dirStandard;
-            default:
-                return dirFast;
-        }
+    public File getBaseDirectory() {
+        return baseDir;
     }
 
-    public File getTessdataDirectory(String dataType) {
-        return new File(getBaseDirectory(dataType), "tessdata");
+    public File getTessdataDirectory() {
+        return new File(getBaseDirectory(), "tessdata");
     }
 
     public Set<Language> getMissingLanguages(OcrSettings settings) {
         Set<Language> missingLanguages = new LinkedHashSet<>();
         for (Language language : settings.getLanguages()) {
-            if (isLanguageDataMissing(settings.getTrainingDataType(), language)) {
+            if (isLanguageDataMissing(language)) {
                 missingLanguages.add(language);
             }
         }
         return missingLanguages;
     }
 
-    public boolean isLanguageDataMissing(@NonNull String dataType, @NonNull Language language) {
-        File dataFile = new File(getTessdataDirectory(dataType), String.format(Constants.LANGUAGE_CODE, language.getCode()));
+    public boolean isLanguageDataMissing(@NonNull Language language) {
+        File dataFile = new File(getTessdataDirectory(), String.format(Constants.LANGUAGE_CODE, language.getCode()));
         return !dataFile.exists();
     }
 
@@ -86,21 +77,18 @@ public class OcrModelManager implements ModelDataManager {
         return languages.stream().map(Language::getName).collect(Collectors.joining(", "));
     }
 
-    public boolean downloadTrainingData(String dataType, Set<Language> languages, DownloadListener listener) {
+    public boolean downloadTrainingData(Set<Language> languages, DownloadListener listener) {
         listener.onStart();
         boolean success = true;
         for (Language language : languages) {
-            success = success && downloadTrainingDataFile(dataType, language.getCode(), listener);
+            success = success && downloadTrainingDataFile(language.getCode(), listener);
         }
         return success;
     }
 
     @SuppressLint("DefaultLocale")
-    private boolean downloadTrainingDataFile(String dataType, String lang, DownloadListener listener) {
-        String downloadURL = getDownloadUrl(dataType, lang);
-        if (downloadURL == null) {
-            return false;
-        }
+    private boolean downloadTrainingDataFile(String lang, DownloadListener listener) {
+        String downloadURL = getDownloadUrl(lang);
         try {
             URL url = new URL(downloadURL);
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -117,7 +105,7 @@ public class OcrModelManager implements ModelDataManager {
             String size = Utils.getSize(totalContentSize);
             listener.onProgress(0, size);
 
-            File outputFile = new File(getTessdataDirectory(dataType), String.format(Constants.LANGUAGE_CODE, lang));
+            File outputFile = new File(getTessdataDirectory(), String.format(Constants.LANGUAGE_CODE, lang));
             try (InputStream input = new BufferedInputStream(conn.getInputStream());
                  OutputStream output = new FileOutputStream(outputFile)) {
                 byte[] data = new byte[6 * 1024];
@@ -138,27 +126,12 @@ public class OcrModelManager implements ModelDataManager {
         }
     }
 
-    private String getDownloadUrl(String dataType, String lang) {
-        switch (dataType) {
-            case "best":
-                return lang.equals("akk")
-                        ? Constants.TESSERACT_DATA_DOWNLOAD_URL_AKK_BEST
-                        : lang.equals("eqo")
-                        ? Constants.TESSERACT_DATA_DOWNLOAD_URL_EQU
-                        : String.format(Constants.TESSERACT_DATA_DOWNLOAD_URL_BEST, lang);
-            case "standard":
-                return lang.equals("akk")
-                        ? Constants.TESSERACT_DATA_DOWNLOAD_URL_AKK_STANDARD
-                        : lang.equals("eqo")
-                        ? Constants.TESSERACT_DATA_DOWNLOAD_URL_EQU
-                        : String.format(Constants.TESSERACT_DATA_DOWNLOAD_URL_STANDARD, lang);
-            default:
-                return lang.equals("akk")
-                        ? Constants.TESSERACT_DATA_DOWNLOAD_URL_AKK_FAST
-                        : lang.equals("eqo")
-                        ? Constants.TESSERACT_DATA_DOWNLOAD_URL_EQU
-                        : String.format(Constants.TESSERACT_DATA_DOWNLOAD_URL_FAST, lang);
-        }
+    private String getDownloadUrl(String lang) {
+        return lang.equals("akk")
+                ? Constants.TESSERACT_DATA_DOWNLOAD_URL_AKK_FAST
+                : lang.equals("eqo")
+                ? Constants.TESSERACT_DATA_DOWNLOAD_URL_EQU
+                : String.format(Constants.TESSERACT_DATA_DOWNLOAD_URL_FAST, lang);
     }
 
     private String followRedirects(HttpURLConnection conn, String downloadURL) throws IOException {

@@ -7,11 +7,9 @@ import com.googlecode.tesseract.android.TessBaseAPI;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import io.github.subhamtyagi.ocr.utils.Constants;
 import io.github.subhamtyagi.ocr.utils.Language;
 
 /**
@@ -35,8 +33,6 @@ public class ImageTextReader {
     public static ImageTextReader getInstance(String path,
                                               Set<Language> languages,
                                               int pageSegMode,
-                                              Map<String, String> parameters,
-                                              boolean isParameterSet,
                                               TessBaseAPI.ProgressNotifier progressNotifier) {
         try {
             ImageTextReader imageTextReader = new ImageTextReader();
@@ -47,14 +43,6 @@ public class ImageTextReader {
                     .collect(Collectors.joining("+")));
             api.setPageSegMode(pageSegMode);
             imageTextReader.setSuccess(initialized);
-            if (isParameterSet) {
-                for (Map.Entry<String, String> entry : parameters.entrySet()) {
-                    String key = entry.getKey();
-                    if (!Constants.KEY_OCR_PSM_MODE.equals(key)) {
-                        api.setVariable(key, entry.getValue());
-                    }
-                }
-            }
             return imageTextReader;
         } catch (Exception e) {
             return null;
