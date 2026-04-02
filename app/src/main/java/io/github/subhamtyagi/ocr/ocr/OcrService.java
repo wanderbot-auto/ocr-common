@@ -1,7 +1,6 @@
 package io.github.subhamtyagi.ocr.ocr;
 
 import android.graphics.Bitmap;
-import android.text.Html;
 
 import com.googlecode.tesseract.android.TessBaseAPI;
 
@@ -52,9 +51,7 @@ public class OcrService implements OcrEngine {
         if (!isReady()) {
             throw new IllegalStateException("OCR service is not initialized");
         }
-        String rawText = imageTextReader.getTextFromBitmap(bitmap);
-        String cleanText = Html.fromHtml(rawText).toString().trim();
-        return new OcrRecognitionResult(cleanText, imageTextReader.getAccuracy());
+        return imageTextReader.recognize(bitmap);
     }
 
     @Override

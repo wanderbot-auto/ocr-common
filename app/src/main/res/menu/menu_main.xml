@@ -8,6 +8,11 @@
         android:title="@string/show_last_result"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/action_live_ocr"
+        android:icon="@drawable/ic_baseline_camera_alt_24"
+        android:title="@string/live_ocr_title"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/action_settings"
         android:icon="@drawable/ic_baseline_settings_white_24dp"
         android:title="@string/settings"

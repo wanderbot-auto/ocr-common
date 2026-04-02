@@ -3,6 +3,7 @@
     >
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.INTERNET" />
 
     <queries>
@@ -41,6 +42,9 @@
                  android:value="true" />
          </service>-->
 
+        <activity
+            android:name=".LiveOcrActivity"
+            android:screenOrientation="nosensor" />
         <activity
             android:name=".SettingsActivity"
             android:label="@string/settings"

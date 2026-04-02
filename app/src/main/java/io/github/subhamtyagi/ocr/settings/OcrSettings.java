@@ -17,6 +17,7 @@ public class OcrSettings {
     private final Set<Language> languages;
     private final boolean preprocessImage;
     private final boolean persistData;
+    private final long liveModeIntervalMs;
 
     public OcrSettings(String trainingDataType,
                        int pageSegMode,
@@ -24,7 +25,8 @@ public class OcrSettings {
                        boolean extraParametersEnabled,
                        Set<Language> languages,
                        boolean preprocessImage,
-                       boolean persistData) {
+                       boolean persistData,
+                       long liveModeIntervalMs) {
         this.trainingDataType = trainingDataType;
         this.pageSegMode = pageSegMode;
         this.parameters = Collections.unmodifiableMap(new HashMap<>(parameters));
@@ -32,6 +34,7 @@ public class OcrSettings {
         this.languages = Collections.unmodifiableSet(new HashSet<>(languages));
         this.preprocessImage = preprocessImage;
         this.persistData = persistData;
+        this.liveModeIntervalMs = liveModeIntervalMs;
     }
 
     public String getTrainingDataType() {
@@ -60,5 +63,9 @@ public class OcrSettings {
 
     public boolean isPersistData() {
         return persistData;
+    }
+
+    public long getLiveModeIntervalMs() {
+        return liveModeIntervalMs;
     }
 }

@@ -75,4 +75,22 @@
     <string name="select_search_language">Select or Search Languages</string>
     <string name="learn_about_the_above_parameters">Learn more about the parameters</string>
     <string name="about_the_tesseract_parameters">Learn more</string>
+    <string name="live_ocr_title">Live OCR</string>
+    <string name="live_ocr_status_label">Status</string>
+    <string name="live_ocr_overlay_hint">Preview overlay</string>
+    <string name="live_ocr_initializing">Preparing live OCR...</string>
+    <string name="live_ocr_permission_required">Camera permission is required to start live OCR.</string>
+    <string name="live_ocr_permission_denied">Camera permission was denied.</string>
+    <string name="live_ocr_ready">Camera ready. Point at text to analyze.</string>
+    <string name="live_ocr_paused">Live OCR paused.</string>
+    <string name="live_ocr_download_failed">Training data download failed for live OCR.</string>
+    <string name="live_ocr_detected_text">%1$d text regions detected.</string>
+    <string name="live_ocr_analysis_failed">Live OCR analysis failed.</string>
+    <string name="live_ocr_camera_unavailable">Camera is unavailable.</string>
+    <string name="live_ocr_model_missing">Training data is missing for the selected languages.</string>
+    <string name="live_ocr_init_failed">Live OCR initialization failed.</string>
+    <string name="live_ocr_resume">Resume</string>
+    <string name="live_ocr_pause">Pause</string>
+    <string name="live_ocr_hide_overlay">Hide overlay</string>
+    <string name="live_ocr_show_overlay">Show overlay</string>
 </resources>

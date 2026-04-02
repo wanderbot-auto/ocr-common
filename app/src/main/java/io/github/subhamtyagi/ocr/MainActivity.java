@@ -163,6 +163,8 @@ public class MainActivity extends AppCompatActivity {
         int id = item.getItemId();
         if (id == R.id.action_settings) {
             startActivityForResult(new Intent(this, SettingsActivity.class), REQUEST_CODE_SETTINGS);
+        } else if (id == R.id.action_live_ocr) {
+            startActivity(new Intent(this, LiveOcrActivity.class));
         } else if (id == R.id.action_history) {
             showOCRResult(mainViewModel.getLastText());
         }

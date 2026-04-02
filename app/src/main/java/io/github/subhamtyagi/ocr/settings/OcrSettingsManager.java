@@ -21,7 +21,8 @@ public class OcrSettingsManager {
                 Utils.isExtraParameterSet(),
                 languages,
                 Utils.isPreProcessImage(),
-                Utils.isPersistData()
+                Utils.isPersistData(),
+                Utils.getLiveModeIntervalMs()
         );
     }
 

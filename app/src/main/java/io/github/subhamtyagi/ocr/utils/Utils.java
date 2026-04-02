@@ -107,6 +107,10 @@ public class Utils {
         return SpUtil.getInstance().getBoolean(Constants.KEY_PERSIST_DATA, true);
     }
 
+    public static long getLiveModeIntervalMs() {
+        return SpUtil.getInstance().getLong(Constants.KEY_LIVE_MODE_INTERVAL_MS, 600);
+    }
+
     public static String getTrainingDataType() {
         return SpUtil.getInstance().getString(Constants.KEY_TESS_TRAINING_DATA_SOURCE, "best");
     }
