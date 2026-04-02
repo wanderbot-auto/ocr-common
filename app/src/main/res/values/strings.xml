@@ -1,90 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- various key to store the setting values -->
-    <string name="key_language_for_tesseract" translatable="false">language_for_tesseract</string>
-    <string name="key_tess_training_data_source" translatable="false">tess_training_data_source</string>
     <string name="key_grayscale_image_ocr" translatable="false">grayscale_image_ocr</string>
-    <string name="key_last_use_image_location" translatable="false">last_use_image_location</string>
-    <string name="key_last_use_image_text" translatable="false">last_use_image_text</string>
-    <string name="key_draw_box" translatable="false">key_draw_box</string>
-    <string name="key_persist_data" translatable="false">persist_data</string>
     <string name="key_language_for_tesseract_multi" translatable="false">multi_languages</string>
-    <string name="key_ocr_psm_mode" translatable="false">key_ocr_psm_mode</string>
-    <string name="fbs" translatable="false">Fast/Best/Standard</string>
-    <string name="key_contrast" translatable="false">process_contrast</string>
-    <string name="key_un_sharp_masking" translatable="false">un_sharp_mask</string>
-    <string name="key_otsu_threshold" translatable="false">otsu_threshold</string>
-    <string name="key_find_skew_and_deskew" translatable="false">deskew_img</string>
-    <string name="key_enable_multiple_lang" translatable="false">key_enable_multiple_lang</string>
-    <string name="language">Language</string>
-    <string name="use_gray_scale_image_for_ocr">Pre-Process Image</string>
-    <string name="gray_scale_detail">Pre-process image for enhanced accuracy</string>
-    <string name="tess_language_title">Select language for Tesseract</string>
-    <string name="download_language_data_please_wait">Downloading OCR data files. Please wait …</string>
-    <string name="installing_please_wait">Installing OCR data files.  Please wait…</string>
-    <string name="language_not_exists">Training data for language %s  does not exist; cannot do recognition</string>
+    <string name="key_live_mode_interval_ms" translatable="false">live_mode_interval_ms</string>
+    <string name="key_live_overlay_visible" translatable="false">live_overlay_visible</string>
+    <string name="key_wifi_only_auto_download" translatable="false">wifi_only_auto_download</string>
+    <string name="key_use_last_language_combination" translatable="false">use_last_language_combination</string>
+    <string name="key_preprocessing_level" translatable="false">preprocessing_level</string>
+    <string name="key_live_ocr_auto_start" translatable="false">live_ocr_auto_start</string>
+    <string name="use_gray_scale_image_for_ocr">Preprocess image</string>
+    <string name="gray_scale_detail">Improve recognition accuracy before OCR</string>
     <string name="settings">Settings</string>
-    <string name="segmentation_mode">Page segmentation mode</string>
-    <string name="draw_box_summary">App will draw text on image</string>
-    <string name="draw_box_title">Draw text on image</string>
     <string name="no_results">No text recognized.</string>
-    <string name="converting_image">Converting Image to text…</string>
-    <string name="downloading">Downloading…</string>
     <string name="downloading_language">Downloading language data…</string>
-    <string name="show_last_result">Show last result</string>
     <string name="text_goes_here">Text goes here</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
     <string name="copy_to_clipboard">Copy to clipboard</string>
     <string name="share">Share</string>
-    <string name="persist_data_summary">Save image and text after the app closes</string>
-    <string name="persist_data_title">Save data</string>
-    <string name="percentage_downloaded">% of total:</string>
+    <string name="percentage_downloaded" formatted="false">% of total:</string>
     <string name="you_are_not_connected_to_internet">You are not connected to internet</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
     <string name="training_data_missing">Training data missing!</string>
-    <string name="download_description">For proper functioning of Tesseract OCR additional training data needs to be downloaded to your device.\nDo you want to download selected language(%s) data?</string>
-    <string name="refresh">Refresh</string>
-    <string name="tesseract_data">Tesseract Data</string>
-    <string name="select_tesseract_data_type">Select Tesseract Data type</string>
-    <string name="others_settings">Other Settings</string>
-    <string name="open_source_statement">Android OCR is open source app. Tap to know about it on GitHub.</string>
-    <string name="source_code">Source code</string>
+    <string name="download_description">For proper functioning of Tesseract OCR additional training data needs to be downloaded to your device.
+Do you want to download selected language(%s) data?</string>
+    <string name="tesseract_data">Recognition</string>
     <string name="generic_image_description">Image</string>
-    <string name="contrast_summary">Adaptively attempts to expand the contrast to the full dynamic range</string>
-    <string name="un_sharp_masking_summary">Performs unsharp masking (edge enhancement) of image</string>
-    <string name="otsu_summary">Performs locally-adaptive Otsu threshold binarization of image</string>
-    <string name="deskew_summary">Find the Skew and Deskew the Image</string>
-    <string name="perform_contrast">Enhance Contrast</string>
-    <string name="un_sharp_masking">Un-Sharp Masking</string>
-    <string name="otsu_threshold">OTSU Threshold</string>
-    <string name="deskew_image">Deskew Image</string>
-    <string name="advance_settings">Advanced Settings</string>
-    <string name="advance_setting_summary">Functions related to image processing</string>
-    <string name="image_enhancement">Image Enhancement</string>
+    <string name="image_enhancement">Preprocessing</string>
+    <string name="live_ocr_settings">Live OCR</string>
     <string name="languages">Languages</string>
-    <string name="select_multi_training_data_title">Select languages for Tesseract</string>
-    <string name="multiple_lang_summary">Training data languages</string>
-    <string name="select_multi_languages_title">Select languages</string>
-    <string name="image_processing_functions">Image processing functions</string>
-    <string name="advance_tesseract_settings">Advance Tesseract Settings</string>
-    <string name="psm_summary">It directs how Tesseract splits image in lines of text and words.</string>
+    <string name="select_multi_training_data_title">Recognition languages</string>
     <string name="selected_language">Selected Language(s):</string>
-    <string name="what_language_this_image_have">Which language is used in the image\?</string>
-    <string name="language_name">Language Name</string>
-    <string name="select_search_language">Select or Search Languages</string>
-    <string name="learn_about_the_above_parameters">Learn more about the parameters</string>
-    <string name="about_the_tesseract_parameters">Learn more</string>
+    <string name="live_ocr_interval_title">Live OCR frequency</string>
+    <string name="live_ocr_default_overlay_title">Show recognition boxes by default</string>
+    <string name="live_ocr_default_overlay_summary_on">Recognition boxes are visible when Live OCR opens.</string>
+    <string name="live_ocr_default_overlay_summary_off">Recognition boxes stay hidden until you enable them.</string>
+    <string name="wifi_only_auto_download_title">Auto-download language data on Wi-Fi</string>
+    <string name="wifi_only_auto_download_summary_on">Missing language data downloads automatically while on Wi-Fi.</string>
+    <string name="wifi_only_auto_download_summary_off">Missing language data still asks before downloading.</string>
+    <string name="use_last_language_combination_title">Use last language combination on startup</string>
+    <string name="use_last_language_combination_summary_on">Recognition starts with the most recently used language set.</string>
+    <string name="use_last_language_combination_summary_off">Recognition starts with the languages chosen in settings.</string>
+    <string name="preprocessing_level_title">Preprocessing strength</string>
+    <string name="live_ocr_auto_start_title">Start Live OCR automatically</string>
+    <string name="live_ocr_auto_start_summary_on">The camera begins analyzing as soon as Live OCR opens.</string>
+    <string name="live_ocr_auto_start_summary_off">Live OCR opens paused until you tap Resume.</string>
+    <string name="live_ocr_start_mode_hint_auto">Default start mode: automatic analysis begins as soon as the camera is ready.</string>
+    <string name="live_ocr_start_mode_hint_paused">Default start mode: paused. Tap Resume when you are ready to start analyzing.</string>
     <string name="live_ocr_title">Live OCR</string>
     <string name="live_ocr_status_label">Status</string>
     <string name="live_ocr_overlay_hint">Preview overlay</string>
-    <string name="live_ocr_initializing">Preparing live OCR...</string>
+    <string name="live_ocr_initializing">Preparing live OCR…</string>
     <string name="live_ocr_permission_required">Camera permission is required to start live OCR.</string>
     <string name="live_ocr_permission_denied">Camera permission was denied.</string>
     <string name="live_ocr_ready">Camera ready. Point at text to analyze.</string>
     <string name="live_ocr_paused">Live OCR paused.</string>
     <string name="live_ocr_download_failed">Training data download failed for live OCR.</string>
-    <string name="live_ocr_detected_text">%1$d text regions detected.</string>
     <string name="live_ocr_analysis_failed">Live OCR analysis failed.</string>
     <string name="live_ocr_camera_unavailable">Camera is unavailable.</string>
     <string name="live_ocr_model_missing">Training data is missing for the selected languages.</string>

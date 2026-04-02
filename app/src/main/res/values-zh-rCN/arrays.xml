@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="live_ocr_interval_entries">
+        <item>300 毫秒</item>
+        <item>600 毫秒</item>
+        <item>1000 毫秒</item>
+    </string-array>
+
+    <string-array name="preprocessing_level_entries">
+        <item>关闭</item>
+        <item>轻度</item>
+        <item>标准</item>
+        <item>强力</item>
+    </string-array>
+</resources>

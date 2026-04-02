@@ -47,6 +47,7 @@ public class LiveOcrActivity extends AppCompatActivity {
     private OcrOverlayView overlayView;
     private TextView languageView;
     private TextView statusView;
+    private TextView startModeHintView;
     private LinearLayout downloadLayout;
     private LinearProgressIndicator downloadProgress;
     private TextView downloadMessage;
@@ -87,6 +88,7 @@ public class LiveOcrActivity extends AppCompatActivity {
         overlayView = findViewById(R.id.live_overlay);
         languageView = findViewById(R.id.live_language_value);
         statusView = findViewById(R.id.live_status_message);
+        startModeHintView = findViewById(R.id.live_start_mode_hint);
         downloadLayout = findViewById(R.id.live_download_layout);
         downloadProgress = findViewById(R.id.live_download_progress);
         downloadMessage = findViewById(R.id.live_download_message);
@@ -126,6 +128,13 @@ public class LiveOcrActivity extends AppCompatActivity {
     private void render(LiveOcrState state) {
         languageView.setText(state.getLanguageLabel());
         statusView.setText(state.getStatusMessage());
+        boolean showStartModeHint = state.isOcrReady() && !state.isPermissionRequired();
+        startModeHintView.setVisibility(showStartModeHint ? View.VISIBLE : View.GONE);
+        if (showStartModeHint) {
+            startModeHintView.setText(state.isAutoStartEnabledByDefault()
+                    ? R.string.live_ocr_start_mode_hint_auto
+                    : R.string.live_ocr_start_mode_hint_paused);
+        }
         downloadLayout.setVisibility(state.isDownloadVisible() ? View.VISIBLE : View.GONE);
         downloadProgress.setProgress(state.getDownloadProgress());
         downloadMessage.setText(state.getDownloadMessage());
@@ -205,7 +214,7 @@ public class LiveOcrActivity extends AppCompatActivity {
                     }
                 }
         );
-        scheduler.setPaused(false);
+        scheduler.setPaused(!viewModel.canAnalyzeFrames());
         cameraFrameSource.start(this, previewView, () -> viewModel.canAnalyzeFrames(), scheduler, new CameraFrameSource.Listener() {
             @Override
             public void onCameraStarted() {

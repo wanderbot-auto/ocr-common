@@ -8,7 +8,6 @@ import com.googlecode.tesseract.android.TessBaseAPI;
 import org.junit.Test;
 
 import java.util.Collections;
-import java.util.Map;
 import java.util.Set;
 
 import io.github.subhamtyagi.ocr.image.ImagePipeline;
@@ -18,34 +17,33 @@ import io.github.subhamtyagi.ocr.ocr.OcrEngine;
 import io.github.subhamtyagi.ocr.ocr.OcrInitializationException;
 import io.github.subhamtyagi.ocr.ocr.OcrRecognitionResult;
 import io.github.subhamtyagi.ocr.settings.OcrSettings;
+import io.github.subhamtyagi.ocr.utils.Constants;
 import io.github.subhamtyagi.ocr.utils.Language;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 public class MainFlowUseCaseTest {
 
     @Test
-    public void refreshSettings_updatesLanguageLabelAndHistoryVisibility() {
+    public void refreshSettings_updatesLanguageLabel() {
         FakeRuntime runtime = new FakeRuntime();
-        runtime.settings = settings(true);
+        runtime.settings = settings(Constants.PREPROCESSING_LEVEL_STANDARD, false, true);
         runtime.languageLabel = "English, German";
         MainFlowUseCase useCase = new MainFlowUseCase(runtime, new FakeImagePipeline(), new FakeModelManager(), new FakeOcrEngine());
 
         MainViewState state = useCase.refreshSettings(MainViewState.builder().build());
 
         assertEquals("English, German", state.getLanguageLabel());
-        assertTrue(state.isHistoryVisible());
     }
 
     @Test
     public void ensureModelReady_returnsBlockedWhenNetworkUnavailable() {
         FakeRuntime runtime = new FakeRuntime();
-        runtime.settings = settings(false);
+        runtime.settings = settings(Constants.PREPROCESSING_LEVEL_STANDARD, false, true);
         runtime.networkAvailable = false;
         runtime.noInternetMessage = "offline";
 
@@ -58,17 +56,16 @@ public class MainFlowUseCaseTest {
         MainFlowUseCase.ModelReadiness readiness = useCase.ensureModelReady(MainViewState.builder().build());
 
         assertFalse(readiness.isReady());
+        assertFalse(readiness.shouldAutoDownload());
         assertNull(readiness.getMissingLanguages());
         assertNull(readiness.getPromptMessage());
         assertEquals("offline", readiness.getBlockingMessage());
-        assertFalse(readiness.getViewState().isHistoryVisible());
     }
 
     @Test
     public void ensureModelReady_returnsPromptWhenDownloadIsRequired() {
         FakeRuntime runtime = new FakeRuntime();
-        runtime.settings = settings(true);
-        runtime.networkAvailable = true;
+        runtime.settings = settings(Constants.PREPROCESSING_LEVEL_STANDARD, false, true);
         runtime.downloadPrompt = "download English";
         runtime.languageLabel = "English";
 
@@ -81,43 +78,62 @@ public class MainFlowUseCaseTest {
         MainFlowUseCase.ModelReadiness readiness = useCase.ensureModelReady(MainViewState.builder().build());
 
         assertFalse(readiness.isReady());
+        assertFalse(readiness.shouldAutoDownload());
         assertNotNull(readiness.getMissingLanguages());
         assertEquals("download English", readiness.getPromptMessage());
         assertNull(readiness.getBlockingMessage());
         assertEquals("English", readiness.getViewState().getLanguageLabel());
-        assertTrue(readiness.getViewState().isHistoryVisible());
     }
 
     @Test
-    public void recognize_successStoresLastTextAndReturnsConfidenceMessage() {
+    public void ensureModelReady_returnsAutoDownloadWhenWifiRuleMatches() {
         FakeRuntime runtime = new FakeRuntime();
-        runtime.settings = settings(true);
+        runtime.settings = settings(Constants.PREPROCESSING_LEVEL_STANDARD, true, true);
+        runtime.wifiConnected = true;
+
+        FakeModelManager modelManager = new FakeModelManager();
+        modelManager.missingLanguages = Collections.singleton(null);
+
+        MainFlowUseCase useCase = new MainFlowUseCase(runtime, new FakeImagePipeline(), modelManager, new FakeOcrEngine());
+
+        MainFlowUseCase.ModelReadiness readiness = useCase.ensureModelReady(MainViewState.builder().build());
+
+        assertFalse(readiness.isReady());
+        assertTrue(readiness.shouldAutoDownload());
+        assertNotNull(readiness.getMissingLanguages());
+        assertNull(readiness.getPromptMessage());
+        assertNull(readiness.getBlockingMessage());
+    }
+
+    @Test
+    public void recognize_usesConfiguredPreprocessingLevel() {
+        FakeRuntime runtime = new FakeRuntime();
+        runtime.settings = settings(Constants.PREPROCESSING_LEVEL_STRONG, false, true);
         runtime.confidenceMessage = "With Confidence: 87%";
 
+        FakeImagePipeline imagePipeline = new FakeImagePipeline();
         FakeOcrEngine ocrEngine = new FakeOcrEngine();
-        ocrEngine.result = new OcrRecognitionResult("hello", 87);
+        ocrEngine.result = new OcrRecognitionResult("hello", 87, Collections.emptyList());
 
-        MainFlowUseCase useCase = new MainFlowUseCase(runtime, new FakeImagePipeline(), new FakeModelManager(), ocrEngine);
+        MainFlowUseCase useCase = new MainFlowUseCase(runtime, imagePipeline, new FakeModelManager(), ocrEngine);
         useCase.refreshSettings(MainViewState.builder().build());
 
-        MainFlowUseCase.RecognitionOutcome outcome = useCase.recognize(null, true, MainViewState.builder()
+        MainFlowUseCase.RecognitionOutcome outcome = useCase.recognize(null, false, MainViewState.builder()
                 .setRecognitionRunning(true)
                 .setRecognitionProgress(42)
                 .build());
 
+        assertEquals(Constants.PREPROCESSING_LEVEL_STRONG, imagePipeline.lastPreprocessingLevel);
         assertEquals("hello", outcome.getResultText());
         assertEquals("With Confidence: 87%", outcome.getMessage());
-        assertEquals("hello", runtime.savedText);
         assertFalse(outcome.getViewState().isRecognitionRunning());
         assertEquals(0, outcome.getViewState().getRecognitionProgress());
-        assertTrue(runtime.persistedImageSaved);
-        assertSame(null, ocrEngine.lastBitmap);
     }
 
     @Test
     public void recognize_notReadyReturnsFailureMessageWithoutResult() {
         FakeRuntime runtime = new FakeRuntime();
-        runtime.settings = settings(false);
+        runtime.settings = settings(Constants.PREPROCESSING_LEVEL_OFF, false, true);
         runtime.recognitionNotReadyMessage = "OCR is not ready yet";
 
         FakeOcrEngine ocrEngine = new FakeOcrEngine();
@@ -135,17 +151,26 @@ public class MainFlowUseCaseTest {
         assertEquals("OCR is not ready yet", outcome.getMessage());
         assertFalse(outcome.getViewState().isRecognitionRunning());
         assertEquals(0, outcome.getViewState().getRecognitionProgress());
-        assertNull(runtime.savedText);
     }
 
-    private static OcrSettings settings(boolean persistData) {
-        return new OcrSettings("best", 1, Collections.<String, String>emptyMap(), false, Collections.<Language>emptySet(), true, persistData);
+    private static OcrSettings settings(int preprocessingLevel,
+                                        boolean wifiOnlyAutoDownloadEnabled,
+                                        boolean autoStartLiveOcr) {
+        return new OcrSettings(
+                Collections.<Language>emptySet(),
+                preprocessingLevel,
+                600L,
+                true,
+                wifiOnlyAutoDownloadEnabled,
+                autoStartLiveOcr
+        );
     }
 
     private static class FakeRuntime implements MainFlowRuntime {
         private OcrSettings settings;
         private String languageLabel = "";
         private boolean networkAvailable = true;
+        private boolean wifiConnected;
         private String downloadPrompt = "prompt";
         private String noInternetMessage = "no internet";
         private String downloadingLanguageMessage = "downloading";
@@ -154,10 +179,6 @@ public class MainFlowUseCaseTest {
         private String imageLoadFailedMessage = "image failed";
         private String recognitionNotReadyMessage = "not ready";
         private String confidenceMessage = "confidence";
-        private Bitmap persistedImage;
-        private String lastText;
-        private String savedText;
-        private boolean persistedImageSaved;
 
         @Override
         public OcrSettings loadSettings() {
@@ -172,6 +193,11 @@ public class MainFlowUseCaseTest {
         @Override
         public boolean isNetworkAvailable() {
             return networkAvailable;
+        }
+
+        @Override
+        public boolean isWifiConnected() {
+            return wifiConnected;
         }
 
         @Override
@@ -223,33 +249,14 @@ public class MainFlowUseCaseTest {
         public Bitmap loadBitmap(Uri imageUri) {
             return null;
         }
-
-        @Override
-        public Bitmap loadPersistedImage() {
-            return persistedImage;
-        }
-
-        @Override
-        public void savePersistedImage(Bitmap bitmap) {
-            persistedImageSaved = true;
-            persistedImage = bitmap;
-        }
-
-        @Override
-        public String getLastText() {
-            return lastText;
-        }
-
-        @Override
-        public void saveLastText(String text) {
-            savedText = text;
-            lastText = text;
-        }
     }
 
     private static class FakeImagePipeline extends ImagePipeline {
+        private int lastPreprocessingLevel = -1;
+
         @Override
-        public Bitmap prepareForRecognition(Bitmap bitmap, boolean shouldPreprocess) {
+        public Bitmap prepareForRecognition(Bitmap bitmap, int preprocessingLevel) {
+            lastPreprocessingLevel = preprocessingLevel;
             return bitmap;
         }
     }
@@ -258,7 +265,6 @@ public class MainFlowUseCaseTest {
         private Set<Language> missingLanguages = Collections.emptySet();
         private String missingLanguageNames = "";
         private boolean downloadSucceeded = true;
-        private String lastDownloadDataType;
         private Set<Language> lastDownloadLanguages;
 
         @Override
@@ -272,8 +278,7 @@ public class MainFlowUseCaseTest {
         }
 
         @Override
-        public boolean downloadTrainingData(String dataType, Set<Language> languages, OcrModelManager.DownloadListener listener) {
-            lastDownloadDataType = dataType;
+        public boolean downloadTrainingData(Set<Language> languages, OcrModelManager.DownloadListener listener) {
             lastDownloadLanguages = languages;
             listener.onStart();
             listener.onProgress(50, "10 KB");
@@ -284,7 +289,7 @@ public class MainFlowUseCaseTest {
     private static class FakeOcrEngine implements OcrEngine {
         private boolean ready = true;
         private boolean throwIllegalState;
-        private OcrRecognitionResult result = new OcrRecognitionResult("", 0);
+        private OcrRecognitionResult result = new OcrRecognitionResult("", 0, Collections.emptyList());
         private Bitmap lastBitmap;
         private TessBaseAPI.ProgressNotifier progressNotifier;
 

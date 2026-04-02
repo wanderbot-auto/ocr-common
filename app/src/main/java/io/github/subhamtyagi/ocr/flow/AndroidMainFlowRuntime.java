@@ -7,9 +7,10 @@ import android.net.Uri;
 
 import androidx.annotation.Nullable;
 
+import java.util.Locale;
+
 import io.github.subhamtyagi.ocr.R;
 import io.github.subhamtyagi.ocr.image.ImagePipeline;
-import io.github.subhamtyagi.ocr.repository.OcrResultRepository;
 import io.github.subhamtyagi.ocr.settings.OcrSettings;
 import io.github.subhamtyagi.ocr.settings.OcrSettingsManager;
 import io.github.subhamtyagi.ocr.utils.Utils;
@@ -19,16 +20,13 @@ public class AndroidMainFlowRuntime implements MainFlowRuntime {
     private final Application application;
     private final ImagePipeline imagePipeline;
     private final OcrSettingsManager settingsManager;
-    private final OcrResultRepository resultRepository;
 
     public AndroidMainFlowRuntime(Context context,
                                   ImagePipeline imagePipeline,
-                                  OcrSettingsManager settingsManager,
-                                  OcrResultRepository resultRepository) {
+                                  OcrSettingsManager settingsManager) {
         this.application = (Application) context.getApplicationContext();
         this.imagePipeline = imagePipeline;
         this.settingsManager = settingsManager;
-        this.resultRepository = resultRepository;
     }
 
     @Override
@@ -44,6 +42,11 @@ public class AndroidMainFlowRuntime implements MainFlowRuntime {
     @Override
     public boolean isNetworkAvailable() {
         return Utils.isNetworkAvailable(application);
+    }
+
+    @Override
+    public boolean isWifiConnected() {
+        return Utils.isWifiConnected(application);
     }
 
     @Override
@@ -63,7 +66,8 @@ public class AndroidMainFlowRuntime implements MainFlowRuntime {
 
     @Override
     public String formatDownloadProgress(int percentage, String size) {
-        return String.format("%d%s%s.", percentage, application.getString(R.string.percentage_downloaded), size);
+        return String.format(Locale.getDefault(), "%d%s%s.", percentage,
+                application.getString(R.string.percentage_downloaded), size);
     }
 
     @Override
@@ -95,26 +99,5 @@ public class AndroidMainFlowRuntime implements MainFlowRuntime {
     @Nullable
     public Bitmap loadBitmap(Uri imageUri) {
         return imagePipeline.loadBitmap(application, imageUri);
-    }
-
-    @Override
-    @Nullable
-    public Bitmap loadPersistedImage() {
-        return resultRepository.loadLastImage(application);
-    }
-
-    @Override
-    public void savePersistedImage(Bitmap bitmap) {
-        resultRepository.saveLastImage(application, bitmap);
-    }
-
-    @Override
-    public String getLastText() {
-        return resultRepository.loadLastText();
-    }
-
-    @Override
-    public void saveLastText(String text) {
-        resultRepository.saveLastText(text);
     }
 }

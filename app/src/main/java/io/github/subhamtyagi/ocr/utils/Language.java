@@ -4,6 +4,8 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
+import java.util.Objects;
+
 import io.github.subhamtyagi.ocr.R;
 
 public class Language {
@@ -32,5 +34,22 @@ public class Language {
     @Override
     public String toString() {
         return getCode();
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof Language)) {
+            return false;
+        }
+        Language language = (Language) other;
+        return Objects.equals(code, language.code);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(code);
     }
 }

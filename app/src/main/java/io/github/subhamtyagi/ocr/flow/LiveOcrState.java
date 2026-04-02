@@ -12,6 +12,7 @@ public class LiveOcrState {
     private final boolean permissionRequired;
     private final boolean ocrReady;
     private final boolean paused;
+    private final boolean autoStartEnabledByDefault;
     private final boolean analyzing;
     private final boolean overlayVisible;
     private final boolean downloadVisible;
@@ -27,6 +28,7 @@ public class LiveOcrState {
         permissionRequired = builder.permissionRequired;
         ocrReady = builder.ocrReady;
         paused = builder.paused;
+        autoStartEnabledByDefault = builder.autoStartEnabledByDefault;
         analyzing = builder.analyzing;
         overlayVisible = builder.overlayVisible;
         downloadVisible = builder.downloadVisible;
@@ -60,6 +62,10 @@ public class LiveOcrState {
 
     public boolean isPaused() {
         return paused;
+    }
+
+    public boolean isAutoStartEnabledByDefault() {
+        return autoStartEnabledByDefault;
     }
 
     public boolean isAnalyzing() {
@@ -107,6 +113,7 @@ public class LiveOcrState {
         private boolean permissionRequired = true;
         private boolean ocrReady;
         private boolean paused;
+        private boolean autoStartEnabledByDefault = true;
         private boolean analyzing;
         private boolean overlayVisible = true;
         private boolean downloadVisible;
@@ -125,6 +132,7 @@ public class LiveOcrState {
             permissionRequired = state.permissionRequired;
             ocrReady = state.ocrReady;
             paused = state.paused;
+            autoStartEnabledByDefault = state.autoStartEnabledByDefault;
             analyzing = state.analyzing;
             overlayVisible = state.overlayVisible;
             downloadVisible = state.downloadVisible;
@@ -153,6 +161,11 @@ public class LiveOcrState {
 
         public Builder setPaused(boolean paused) {
             this.paused = paused;
+            return this;
+        }
+
+        public Builder setAutoStartEnabledByDefault(boolean autoStartEnabledByDefault) {
+            this.autoStartEnabledByDefault = autoStartEnabledByDefault;
             return this;
         }
 

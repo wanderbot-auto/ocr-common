@@ -1,56 +1,32 @@
 package io.github.subhamtyagi.ocr.settings;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
 
 import io.github.subhamtyagi.ocr.utils.Language;
 
 public class OcrSettings {
 
-    private final String trainingDataType;
-    private final int pageSegMode;
-    private final Map<String, String> parameters;
-    private final boolean extraParametersEnabled;
     private final Set<Language> languages;
-    private final boolean preprocessImage;
-    private final boolean persistData;
+    private final int preprocessingLevel;
     private final long liveModeIntervalMs;
+    private final boolean liveOverlayVisibleByDefault;
+    private final boolean wifiOnlyAutoDownloadEnabled;
+    private final boolean autoStartLiveOcr;
 
-    public OcrSettings(String trainingDataType,
-                       int pageSegMode,
-                       Map<String, String> parameters,
-                       boolean extraParametersEnabled,
-                       Set<Language> languages,
-                       boolean preprocessImage,
-                       boolean persistData,
-                       long liveModeIntervalMs) {
-        this.trainingDataType = trainingDataType;
-        this.pageSegMode = pageSegMode;
-        this.parameters = Collections.unmodifiableMap(new HashMap<>(parameters));
-        this.extraParametersEnabled = extraParametersEnabled;
+    public OcrSettings(Set<Language> languages,
+                       int preprocessingLevel,
+                       long liveModeIntervalMs,
+                       boolean liveOverlayVisibleByDefault,
+                       boolean wifiOnlyAutoDownloadEnabled,
+                       boolean autoStartLiveOcr) {
         this.languages = Collections.unmodifiableSet(new HashSet<>(languages));
-        this.preprocessImage = preprocessImage;
-        this.persistData = persistData;
+        this.preprocessingLevel = preprocessingLevel;
         this.liveModeIntervalMs = liveModeIntervalMs;
-    }
-
-    public String getTrainingDataType() {
-        return trainingDataType;
-    }
-
-    public int getPageSegMode() {
-        return pageSegMode;
-    }
-
-    public Map<String, String> getParameters() {
-        return parameters;
-    }
-
-    public boolean isExtraParametersEnabled() {
-        return extraParametersEnabled;
+        this.liveOverlayVisibleByDefault = liveOverlayVisibleByDefault;
+        this.wifiOnlyAutoDownloadEnabled = wifiOnlyAutoDownloadEnabled;
+        this.autoStartLiveOcr = autoStartLiveOcr;
     }
 
     public Set<Language> getLanguages() {
@@ -58,14 +34,26 @@ public class OcrSettings {
     }
 
     public boolean isPreprocessImage() {
-        return preprocessImage;
+        return preprocessingLevel > 0;
     }
 
-    public boolean isPersistData() {
-        return persistData;
+    public int getPreprocessingLevel() {
+        return preprocessingLevel;
     }
 
     public long getLiveModeIntervalMs() {
         return liveModeIntervalMs;
+    }
+
+    public boolean isLiveOverlayVisibleByDefault() {
+        return liveOverlayVisibleByDefault;
+    }
+
+    public boolean isWifiOnlyAutoDownloadEnabled() {
+        return wifiOnlyAutoDownloadEnabled;
+    }
+
+    public boolean shouldAutoStartLiveOcr() {
+        return autoStartLiveOcr;
     }
 }

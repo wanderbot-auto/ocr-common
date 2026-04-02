@@ -269,65 +269,30 @@
         <item>yor</item>
     </string-array>
 
-    <string-array name="ocr_training_data_entries">
-        <item>Fast</item>
-        <item>Best</item>
+    <string-array name="live_ocr_interval_entries">
+        <item>300 ms</item>
+        <item>600 ms</item>
+        <item>1000 ms</item>
+    </string-array>
+
+    <string-array name="live_ocr_interval_values">
+        <item>300</item>
+        <item>600</item>
+        <item>1000</item>
+    </string-array>
+
+    <string-array name="preprocessing_level_entries">
+        <item>Off</item>
+        <item>Light</item>
         <item>Standard</item>
+        <item>Strong</item>
     </string-array>
 
-    <string-array name="key_ocr_training_data_entries_values">
-        <item>fast</item>
-        <item>best</item>
-        <item>standard</item>
-    </string-array>
-
-    <string-array name="key_ocr_psm_mode">
-        <item>Orientation and script detection (OSD) only.</item>
-        <item>Automatic page segmentation with OSD.</item>
-        <item>Automatic page segmentation, but no OSD, or OCR. (not implemented)</item>
-        <item>Fully automatic page segmentation, but no OSD. (Default)</item>
-        <item>Assume a single column of text of variable sizes.</item>
-        <item>Assume a single uniform block of vertically aligned text.</item>
-        <item>Assume a single uniform block of text.</item>
-        <item>Treat the image as a single text line.</item>
-        <item>Treat the image as a single word.</item>
-        <item>Treat the image as a single word in a circle.</item>
-        <item>Treat the image as a single character.</item>
-        <item>Sparse text. Find as much text as possible in no particular order.</item>
-        <item>Sparse text with OSD.</item>
-        <item>Raw line. Treat the image as a single text line.</item>
-    </string-array>
-
-    <string-array name="value_ocr_psm_mode">
-        <item>0</item>
-        <item>1</item>
-        <item>2</item>
-        <item>3</item>
-        <item>4</item>
-        <item>5</item>
-        <item>6</item>
-        <item>7</item>
-        <item>8</item>
-        <item>9</item>
-        <item>10</item>
-        <item>11</item>
-        <item>12</item>
-        <item>13</item>
-    </string-array>
-    
-    <string-array name="tesseract_modes_oem">
-        <item>Original Tesseract only</item>
-        <item>Neural nets LSTM only</item>
-        <item>Tesseract + LSTM</item>
-        <item>Default, based on what is available</item>
-    </string-array>
-
-    <string-array name="tesseract_values_oem">
+    <string-array name="preprocessing_level_values">
         <item>0</item>
         <item>1</item>
         <item>2</item>
         <item>3</item>
     </string-array>
-
 
 </resources>

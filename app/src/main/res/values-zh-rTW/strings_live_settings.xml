@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_live_mode_interval_ms" translatable="false">live_mode_interval_ms</string>
+    <string name="key_live_overlay_visible" translatable="false">live_overlay_visible</string>
+    <string name="key_wifi_only_auto_download" translatable="false">wifi_only_auto_download</string>
+    <string name="key_use_last_language_combination" translatable="false">use_last_language_combination</string>
+    <string name="key_preprocessing_level" translatable="false">preprocessing_level</string>
+    <string name="key_live_ocr_auto_start" translatable="false">live_ocr_auto_start</string>
+
+    <string name="live_ocr_settings">即時 OCR</string>
+    <string name="live_ocr_interval_title">Live OCR 辨識頻率</string>
+    <string name="live_ocr_default_overlay_title">預設顯示辨識框</string>
+    <string name="live_ocr_default_overlay_summary_on">進入即時 OCR 時預設顯示辨識框。</string>
+    <string name="live_ocr_default_overlay_summary_off">進入即時 OCR 時預設隱藏辨識框。</string>
+    <string name="wifi_only_auto_download_title">僅在 Wi-Fi 下自動下載語言資料</string>
+    <string name="wifi_only_auto_download_summary_on">連上 Wi-Fi 時會自動下載缺少的語言資料。</string>
+    <string name="wifi_only_auto_download_summary_off">缺少語言資料時仍會先詢問是否下載。</string>
+    <string name="use_last_language_combination_title">啟動時使用上次語言組合</string>
+    <string name="use_last_language_combination_summary_on">開始辨識時預設使用最近一次的語言組合。</string>
+    <string name="use_last_language_combination_summary_off">開始辨識時預設使用設定中選取的語言。</string>
+    <string name="preprocessing_level_title">辨識前預處理強度</string>
+    <string name="live_ocr_auto_start_title">Live OCR 預設自動開始</string>
+    <string name="live_ocr_auto_start_summary_on">開啟即時 OCR 後立即開始分析。</string>
+    <string name="live_ocr_auto_start_summary_off">開啟即時 OCR 後先保持暫停，需手動開始。</string>
+    <string name="live_ocr_start_mode_hint_auto">預設啟動方式：相機就緒後會自動開始分析。</string>
+    <string name="live_ocr_start_mode_hint_paused">預設啟動方式：暫停。準備好後點擊「繼續」開始分析。</string>
+
+    <string name="live_ocr_title">即時 OCR</string>
+    <string name="live_ocr_status_label">狀態</string>
+    <string name="live_ocr_overlay_hint">預覽辨識框</string>
+    <string name="live_ocr_initializing">正在準備即時 OCR…</string>
+    <string name="live_ocr_permission_required">需要相機權限才能啟動即時 OCR。</string>
+    <string name="live_ocr_permission_denied">相機權限已被拒絕。</string>
+    <string name="live_ocr_ready">相機已就緒，請將鏡頭對準文字。</string>
+    <string name="live_ocr_paused">即時 OCR 已暫停。</string>
+    <string name="live_ocr_download_failed">即時 OCR 語言資料下載失敗。</string>
+    <string name="live_ocr_analysis_failed">即時 OCR 分析失敗。</string>
+    <string name="live_ocr_camera_unavailable">相機無法使用。</string>
+    <string name="live_ocr_model_missing">所選語言缺少訓練資料。</string>
+    <string name="live_ocr_init_failed">即時 OCR 初始化失敗。</string>
+    <string name="live_ocr_resume">繼續</string>
+    <string name="live_ocr_pause">暫停</string>
+    <string name="live_ocr_hide_overlay">隱藏辨識框</string>
+    <string name="live_ocr_show_overlay">顯示辨識框</string>
+</resources>

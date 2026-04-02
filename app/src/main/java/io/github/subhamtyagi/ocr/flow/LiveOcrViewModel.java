@@ -60,6 +60,9 @@ public class LiveOcrViewModel extends AndroidViewModel {
         liveOcrUseCase.updateSettings(currentSettings);
         emitState(latestState.buildUpon()
                 .setLanguageLabel(settingsManager.getSelectedLanguagesLabel(currentSettings))
+                .setPaused(!currentSettings.shouldAutoStartLiveOcr())
+                .setAutoStartEnabledByDefault(currentSettings.shouldAutoStartLiveOcr())
+                .setOverlayVisible(currentSettings.isLiveOverlayVisibleByDefault())
                 .setPermissionRequired(!hasCameraPermission)
                 .setStatusMessage(getApplication().getString(hasCameraPermission
                         ? R.string.live_ocr_initializing
@@ -75,7 +78,9 @@ public class LiveOcrViewModel extends AndroidViewModel {
         emitState(latestState.buildUpon()
                 .setPermissionRequired(!granted)
                 .setStatusMessage(getApplication().getString(granted
-                        ? (latestState.isOcrReady() ? R.string.live_ocr_ready : R.string.live_ocr_initializing)
+                        ? (latestState.isOcrReady()
+                                ? (latestState.isPaused() ? R.string.live_ocr_paused : R.string.live_ocr_ready)
+                                : R.string.live_ocr_initializing)
                         : R.string.live_ocr_permission_required))
                 .build());
         if (!granted) {
@@ -98,7 +103,7 @@ public class LiveOcrViewModel extends AndroidViewModel {
 
     public void onDownloadConfirmed(Set<Language> missingLanguages) {
         executorService.submit(() -> {
-            boolean success = modelManager.downloadTrainingData(currentSettings.getTrainingDataType(), missingLanguages, new OcrModelManager.DownloadListener() {
+            boolean success = modelManager.downloadTrainingData(missingLanguages, new OcrModelManager.DownloadListener() {
                 @Override
                 public void onStart() {
                     emitState(latestState.buildUpon()
@@ -135,12 +140,14 @@ public class LiveOcrViewModel extends AndroidViewModel {
     }
 
     public void onFrameAnalysisCompleted(LiveOcrSnapshot snapshot) {
+        int regionCount = snapshot.getOverlayItems().size();
         emitState(latestState.buildUpon()
                 .setAnalyzing(false)
                 .setSourceWidth(snapshot.getSourceWidth())
                 .setSourceHeight(snapshot.getSourceHeight())
                 .setOverlayItems(snapshot.getOverlayItems())
-                .setStatusMessage(getApplication().getString(R.string.live_ocr_detected_text, snapshot.getOverlayItems().size()))
+                .setStatusMessage(getApplication().getResources().getQuantityString(
+                        R.plurals.live_ocr_detected_text, regionCount, regionCount))
                 .build());
     }
 
@@ -189,6 +196,13 @@ public class LiveOcrViewModel extends AndroidViewModel {
             emitState(latestState.buildUpon().setStatusMessage(getApplication().getString(R.string.live_ocr_model_missing)).build());
             return;
         }
+        if (currentSettings.isWifiOnlyAutoDownloadEnabled() && Utils.isWifiConnected(getApplication())) {
+            if (!latestState.isDownloadVisible()) {
+                onDownloadConfirmed(missingLanguages);
+            }
+            emitState(latestState.buildUpon().setStatusMessage(getApplication().getString(R.string.live_ocr_model_missing)).build());
+            return;
+        }
         effects.postValue(new UiEvent<>(new LiveOcrEffect.ShowDownloadPrompt(
                 missingLanguages,
                 getApplication().getString(R.string.download_description, modelManager.getMissingLanguageNames(missingLanguages))
@@ -204,7 +218,7 @@ public class LiveOcrViewModel extends AndroidViewModel {
                         .setOcrReady(true)
                         .setStatusMessage(getApplication().getString(latestState.isPermissionRequired()
                                 ? R.string.live_ocr_permission_required
-                                : R.string.live_ocr_ready))
+                                : (latestState.isPaused() ? R.string.live_ocr_paused : R.string.live_ocr_ready)))
                         .build());
             } catch (Exception e) {
                 emitState(latestState.buildUpon().setOcrReady(false).build());

@@ -15,6 +15,8 @@ public interface MainFlowRuntime {
 
     boolean isNetworkAvailable();
 
+    boolean isWifiConnected();
+
     String formatDownloadPrompt(String missingLanguageNames);
 
     String getNoInternetMessage();
@@ -35,13 +37,4 @@ public interface MainFlowRuntime {
 
     @Nullable
     Bitmap loadBitmap(Uri imageUri);
-
-    @Nullable
-    Bitmap loadPersistedImage();
-
-    void savePersistedImage(Bitmap bitmap);
-
-    String getLastText();
-
-    void saveLastText(String text);
 }

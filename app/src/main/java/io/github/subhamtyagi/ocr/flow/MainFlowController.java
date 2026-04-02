@@ -49,15 +49,7 @@ public class MainFlowController implements TessBaseAPI.ProgressNotifier {
 
     public void reloadSettings() {
         emitState(useCase.refreshSettings(viewState));
-        Bitmap persistedImage = useCase.loadPersistedImageIfEnabled();
-        if (persistedImage != null) {
-            emitState(useCase.withDisplayedImage(viewState, persistedImage));
-        }
         initializeOcrIfModelReady();
-    }
-
-    public String getLastText() {
-        return useCase.getLastText();
     }
 
     public void onScanRequested() {
@@ -122,6 +114,10 @@ public class MainFlowController implements TessBaseAPI.ProgressNotifier {
         emitState(readiness.getViewState());
         if (readiness.getBlockingMessage() != null) {
             handler.post(() -> view.showMessage(readiness.getBlockingMessage()));
+        } else if (readiness.shouldAutoDownload() && readiness.getMissingLanguages() != null) {
+            if (!viewState.isDownloadVisible()) {
+                onDownloadConfirmed(readiness.getMissingLanguages());
+            }
         } else if (readiness.getPromptMessage() != null && readiness.getMissingLanguages() != null) {
             handler.post(() -> view.showDownloadPrompt(readiness.getMissingLanguages(), readiness.getPromptMessage()));
         }

@@ -35,8 +35,8 @@ public class LiveOcrUseCase {
 
     public LiveOcrSnapshot recognize(Bitmap bitmap) {
         OcrSettings currentSettings = settings;
-        Bitmap preparedBitmap = currentSettings != null && currentSettings.isPreprocessImage()
-                ? imagePipeline.prepareForRecognition(bitmap, true)
+        Bitmap preparedBitmap = currentSettings != null
+                ? imagePipeline.prepareForRecognition(bitmap, currentSettings.getPreprocessingLevel())
                 : bitmap;
         OcrRecognitionResult result = ocrEngine.recognize(preparedBitmap);
         return new LiveOcrSnapshot(

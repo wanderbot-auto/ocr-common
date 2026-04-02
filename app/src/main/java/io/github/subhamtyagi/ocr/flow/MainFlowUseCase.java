@@ -29,31 +29,38 @@ public class MainFlowUseCase {
         private final String promptMessage;
         @Nullable
         private final String blockingMessage;
+        private final boolean autoDownload;
 
         private ModelReadiness(MainViewState viewState,
                                boolean ready,
                                @Nullable Set<Language> missingLanguages,
                                @Nullable String promptMessage,
-                               @Nullable String blockingMessage) {
+                               @Nullable String blockingMessage,
+                               boolean autoDownload) {
             this.viewState = viewState;
             this.ready = ready;
             this.missingLanguages = missingLanguages;
             this.promptMessage = promptMessage;
             this.blockingMessage = blockingMessage;
+            this.autoDownload = autoDownload;
         }
 
         public static ModelReadiness ready(MainViewState viewState) {
-            return new ModelReadiness(viewState, true, null, null, null);
+            return new ModelReadiness(viewState, true, null, null, null, false);
         }
 
         public static ModelReadiness needsDownload(MainViewState viewState,
                                                    Set<Language> missingLanguages,
                                                    String promptMessage) {
-            return new ModelReadiness(viewState, false, missingLanguages, promptMessage, null);
+            return new ModelReadiness(viewState, false, missingLanguages, promptMessage, null, false);
+        }
+
+        public static ModelReadiness autoDownload(MainViewState viewState, Set<Language> missingLanguages) {
+            return new ModelReadiness(viewState, false, missingLanguages, null, null, true);
         }
 
         public static ModelReadiness blocked(MainViewState viewState, String blockingMessage) {
-            return new ModelReadiness(viewState, false, null, null, blockingMessage);
+            return new ModelReadiness(viewState, false, null, null, blockingMessage, false);
         }
 
         public MainViewState getViewState() {
@@ -77,6 +84,10 @@ public class MainFlowUseCase {
         @Nullable
         public String getBlockingMessage() {
             return blockingMessage;
+        }
+
+        public boolean shouldAutoDownload() {
+            return autoDownload;
         }
     }
 
@@ -132,14 +143,6 @@ public class MainFlowUseCase {
         return applySettings(currentState);
     }
 
-    @Nullable
-    public Bitmap loadPersistedImageIfEnabled() {
-        if (currentSettings == null || !currentSettings.isPersistData()) {
-            return null;
-        }
-        return runtime.loadPersistedImage();
-    }
-
     public MainViewState withDisplayedImage(MainViewState currentState, Bitmap bitmap) {
         return currentState.buildUpon().setDisplayedImage(bitmap).build();
     }
@@ -153,6 +156,9 @@ public class MainFlowUseCase {
         }
         if (!runtime.isNetworkAvailable()) {
             return ModelReadiness.blocked(updatedState, runtime.getNoInternetMessage());
+        }
+        if (currentSettings.isWifiOnlyAutoDownloadEnabled() && runtime.isWifiConnected()) {
+            return ModelReadiness.autoDownload(updatedState, missingLanguages);
         }
         return ModelReadiness.needsDownload(
                 updatedState,
@@ -205,7 +211,7 @@ public class MainFlowUseCase {
         if (currentSettings == null) {
             currentSettings = runtime.loadSettings();
         }
-        return modelManager.downloadTrainingData(currentSettings.getTrainingDataType(), missingLanguages, listener);
+        return modelManager.downloadTrainingData(missingLanguages, listener);
     }
 
     public MainViewState buildRecognitionStartedState(MainViewState currentState) {
@@ -222,16 +228,13 @@ public class MainFlowUseCase {
     public RecognitionOutcome recognize(Bitmap bitmap, boolean isRefresh, MainViewState currentState) {
         OcrSettings settings = currentSettings != null ? currentSettings : runtime.loadSettings();
         Bitmap preparedBitmap = !isRefresh
-                ? imagePipeline.prepareForRecognition(bitmap, settings.isPreprocessImage())
+                ? imagePipeline.prepareForRecognition(bitmap, settings.getPreprocessingLevel())
                 : bitmap;
-        runtime.savePersistedImage(preparedBitmap);
 
         try {
             OcrRecognitionResult result = ocrService.recognize(preparedBitmap);
-            runtime.saveLastText(result.getText());
-            Bitmap savedBitmap = runtime.loadPersistedImage();
             MainViewState nextState = currentState.buildUpon()
-                    .setDisplayedImage(savedBitmap != null ? savedBitmap : preparedBitmap)
+                    .setDisplayedImage(preparedBitmap)
                     .setRecognitionRunning(false)
                     .setRecognitionProgress(0)
                     .build();
@@ -243,10 +246,6 @@ public class MainFlowUseCase {
                     .build();
             return new RecognitionOutcome(nextState, null, runtime.getRecognitionNotReadyMessage());
         }
-    }
-
-    public String getLastText() {
-        return runtime.getLastText();
     }
 
     public String getOcrInitializationFailedMessage() {
@@ -268,7 +267,6 @@ public class MainFlowUseCase {
     private MainViewState applySettings(MainViewState currentState) {
         return currentState.buildUpon()
                 .setLanguageLabel(runtime.getLanguageLabel(currentSettings))
-                .setHistoryVisible(currentSettings.isPersistData())
                 .build();
     }
 }

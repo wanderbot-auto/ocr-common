@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 
 import java.io.IOException;
 
+import io.github.subhamtyagi.ocr.utils.Constants;
 import io.github.subhamtyagi.ocr.utils.Utils;
 
 public class ImagePipeline {
@@ -27,9 +28,12 @@ public class ImagePipeline {
     }
 
     public Bitmap prepareForRecognition(Bitmap bitmap, boolean shouldPreprocess) {
-        if (!shouldPreprocess) {
-            return bitmap;
-        }
-        return Utils.preProcessBitmap(bitmap);
+        return prepareForRecognition(bitmap, shouldPreprocess
+                ? Constants.PREPROCESSING_LEVEL_STANDARD
+                : Constants.PREPROCESSING_LEVEL_OFF);
+    }
+
+    public Bitmap prepareForRecognition(Bitmap bitmap, int preprocessingLevel) {
+        return Utils.preProcessBitmap(bitmap, preprocessingLevel);
     }
 }

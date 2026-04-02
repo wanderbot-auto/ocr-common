@@ -4,7 +4,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
     android:keepScreenOn="true"
     android:orientation="vertical">
 
@@ -123,6 +122,22 @@
             android:textColor="@color/colorWhite"
             android:textSize="15sp"
             tools:text="@string/live_ocr_ready" />
+
+        <TextView
+            android:id="@+id/live_start_mode_hint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_live_ocr_hint"
+            android:paddingStart="12dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="8dp"
+            android:textColor="@color/colorWhite"
+            android:textSize="13sp"
+            android:visibility="gone"
+            tools:text="@string/live_ocr_start_mode_hint_paused"
+            tools:visibility="visible" />
 
         <LinearLayout
             android:layout_width="match_parent"
